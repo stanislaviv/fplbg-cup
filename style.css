@@ -444,7 +444,7 @@ body{
 /* V30.5 — real stadium image asset, restricted to the homepage Hero only. */
 .hero{
   background:
-    linear-gradient(90deg,rgba(245,251,255,.18),rgba(255,255,255,.08) 50%,rgba(241,252,246,.16)),
+    linear-gradient(180deg,rgba(7,26,51,.80) 0%,rgba(7,26,51,.70) 65%,rgba(7,26,51,0) 100%),
     url("assets/hero-stadium-v305.png") center 72px / cover no-repeat;
   border-bottom:1px solid var(--line);
 }
@@ -454,13 +454,27 @@ body{
   .hero{background-position:center 72px;background-size:auto calc(100% - 72px);}
 }
 
-/* V30.6 — exact Hero text contrast fix: only the two approved labels. */
-.hero .hero-brand small{
-  color:#FFFFFF !important;
+
+/* Homepage Hero - Improved Text Contrast */
+
+.hero #home h1,
+.hero #home .hero-brand strong {
+    color: #FFFFFF !important;
 }
-.hero .intro > div:first-child > p{
-  color:#FFFFFF !important;
+
+.hero #home h1 span {
+    color: #B5F542 !important;
 }
+
+.hero #home .hero-brand small,
+.hero #home .eyebrow {
+    color: #DCE7F0 !important;
+}
+
+.hero #home > div:first-child > p {
+    color: #FFFFFF !important;
+}
+
 
 /* V30.8.2: neutral future state + provisional two-leg status */
 .teamline strong{background:#f1f4f8!important;color:#64748b!important}
