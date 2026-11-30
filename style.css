@@ -456,10 +456,10 @@ body{
 
 /* V30.6 — exact Hero text contrast fix: only the two approved labels. */
 .hero .hero-brand small{
-  color:#1267e8 !important;
+  color:#FFFFFF !important;
 }
 .hero .intro > div:first-child > p{
-  color:#1267e8 !important;
+  color:#FFFFFF !important;
 }
 
 /* V30.8.2: neutral future state + provisional two-leg status */
