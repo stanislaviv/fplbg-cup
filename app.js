@@ -125,12 +125,12 @@ function searchTeam(){
   else if(qp14&&qp15) rows.push(['GW14','Bye','Класиран директно за GW15']);
   if(q15){let me=side(q15),o=opp(q15);rows.push(['GW15',resultBG(me.result),`vs ${o.team} • ${me.score}–${o.score}`])}
   if(gq) rows.push(['Групова фаза','Класиран',`Position #${gq.rank}${pot?' • Урна '+pot.pot:''}`]);
-  if(s){let gs=Number(s.rank)<=32?'Директно към 1/32':Number(s.rank)<=96?'Play-off':'Отпаднал';rows.push(['След GW25',gs,`#${s.rank} • MP ${s.mp} • GD ${Number(s.gd)>0?'+':''}${s.gd} • Турнирни точки ${s.pts}`])}
+  if(s && Number(s.mp)>=10){let gs=Number(s.rank)<=32?'Директно към 1/32':Number(s.rank)<=96?'Play-off':'Отпаднал';rows.push(['След GW25',gs,`#${s.rank} • MP ${s.mp} • GD ${Number(s.gd)>0?'+':''}${s.gd} • Турнирни точки ${s.pts}`])}
   if(po){let me=side(po),o=opp(po),li=po.legs?(String(po.a.id)===id?` • GW26 ${po.legs.a[0]} • GW27 ${po.legs.a[1]}`:` • GW26 ${po.legs.b[0]} • GW27 ${po.legs.b[1]}`):'';rows.push(['Play-off • GW26–27',resultBG(me.result),`vs ${o.team} • ${me.total}–${o.total}${li}`])}
   koRounds.forEach(([key,label])=>{let m=(D.knockout?.[key]?.matches||[]).find(m=>String(m.a.id)===id||String(m.b.id)===id);if(!m)return;let me=side(m),o=opp(m);let stage=m.stage==='3rd Place'?'3-то място • GW38':m.stage==='Final'?'Финал • GW38':label;let li=m.legs?(()=>{let vals=String(m.a.id)===id?m.legs.a:m.legs.b;return ` • GW${m.legs.gws[0]} ${vals[0]} • GW${m.legs.gws[1]} ${vals[1]}`})():'';rows.push([stage,resultBG(me.result),`vs ${o.team} • ${me.total}–${o.total}${li}`])});
   const podium=Object.values(D.podium||{}).find(y=>String(y.id)===id);
   if(podium){let txt=podium.position==='Champion'?'🏆 Шампион':podium.position==='RunnerUp'?'🥈 Второ място':'🥉 Трето място';rows.push(['Краен резултат',txt,'FPLBG Cup 2026/27'])}
-  let current=s?(Number(s.rank)<=32?'Директно класиран':Number(s.rank)<=96?'Плейоф':'Отпаднал'):gq?'Класиран за груповата фаза':'Квалификации';
+  let current=(s && Number(s.mp)>=10)?(Number(s.rank)<=32?'Директно класиран':Number(s.rank)<=96?'Плейоф':'Отпаднал'):gq?'Класиран за груповата фаза':'Квалификации';
   r.className='result teamjourney';
   r.innerHTML=`<div class="journeyhead"><b>${team}</b> • ${manager} • Team ID ${id}</div><div class="journeysummary">${s?`Позиция #${s.rank} • `:''}Статус: ${current}${pot?` • Урна ${pot.pot}`:''}</div><div class="journeytitle">Път в турнира</div><div class="journeylist">${rows.map(z=>`<div class="journeyrow"><span>${z[0]}</span><strong>${z[1]}</strong><em>${z[2]}</em></div>`).join('')}</div>`;
 }
