@@ -37,25 +37,15 @@
       schedule['gw'+gw]={label:`Кръг ${gw-15} • GW${gw}`,matches};
     }
 
-    // V30.8: Group standings exist as soon as the 200-team group field is known.
-    // If the export does not yet contain GROUP STANDINGS (QA/early phase), build a live table
-    // only from group matches whose scores are actually present. Future fixtures never count.
+    // Pre-group standings: displays qualified teams
+    // In qualifying order with zero stats
+    // Official standings are supplied by Excel
     if(!standings.length && (raw['GROUP QUALIFIED']||[]).length){
       const live=(raw['GROUP QUALIFIED']||[]).map((x,i)=>({
         rank:i+1,status:'',id:String(x.TeamID),team:x.TeamName,manager:x.Manager,
         mp:0,gd:0,pts:0,w:0,d:0,l:0,max:0,_seed:i+1
       }));
-      const lm=new Map(live.map(x=>[x.id,x]));
-      (raw['GROUP SCHEDULE']||[]).forEach(m=>{
-        if(m.Team1Score==null || m.Team2Score==null) return;
-        const a=lm.get(String(m.Team1ID)), b=lm.get(String(m.Team2ID)); if(!a||!b) return;
-        const as=Number(m.Team1Score)||0, bs=Number(m.Team2Score)||0;
-        a.mp+=1; b.mp+=1;
-        a.gd+=as-bs; b.gd+=bs-as; a.pts+=as; b.pts+=bs;
-        a.max=Math.max(a.max,as); b.max=Math.max(b.max,bs);
-        if(as>bs){a.w++;b.l++;} else if(bs>as){b.w++;a.l++;} else {a.d++;b.d++;}
-      });
-      live.sort((a,b)=>b.mp-a.mp || b.gd-a.gd || b.pts-a.pts || b.w-a.w || b.max-a.max || a._seed-b._seed);
+     
       live.forEach((x,i)=>{x.rank=i+1;x.status=i<32?'Qualified':i<96?'Play-off':'Eliminated';delete x._seed;});
       standings=live;
     }
