@@ -65,13 +65,13 @@ function renderPots(){
   if(result){
     if(!q){result.className='result muted';result.textContent='Въведи Team ID, име на отбор или мениджър, за да видиш в коя урна е.'}
     else if(!found.length){result.className='result muted';result.textContent='Няма съвпадение в урните.'}
-    else {result.className='result potresult';result.innerHTML=found.map(x=>`<div><b>${x.team}</b> • ${x.manager} • Team ID ${x.id} → <strong>Урна ${x.pot}</strong> • Seed ${x.rank}</div>`).join('')}
+    else {result.className='result potresult';result.innerHTML=found.map(x=>`<div><b>${x.team}</b> • ${x.manager} • Team ID ${x.id} → <strong>Урна ${x.pot}</strong> • Seed ${x.rank} • Draw ${x.draw ?? '—'}</div>`).join('')}
   }
   $('potsGrid').innerHTML='';
   D.pots.forEach(p=>{
-    let rows=p.teams.map((x,i)=>{const match=q&&hit(x,q);return `<tr class="${match?'potmatch':''}"><td>${i+1}</td><td class="potteam"><b>${x.team}</b><span class="potmanager"> • ${x.manager}</span></td><td>${x.rank}</td></tr>`}).join('');
+    let rows=p.teams.map((x,i)=>{const match=q&&hit(x,q);return `<tr class="${match?'potmatch':''}"><td>${i+1}</td><td class="potteam"><b>${x.team}</b><span class="potmanager"> • ${x.manager}</span></td><td>${x.rank}</td><td>${x.draw ?? '—'}</td></tr>`}).join('');
     const cardHit=found.some(x=>x.pot===p.pot);
-    $('potsGrid').innerHTML+=`<article class="potcard${cardHit?' potcardmatch':''}"><div class="pottitle"><b>Урна ${p.pot}</b><span>${p.teams.length} отбора</span></div><div class="tablewrap"><table><thead><tr><th>#</th><th>Отбор • Мениджър</th><th>Seed</th></tr></thead><tbody>${rows}</tbody></table></div></article>`
+    $('potsGrid').innerHTML+=`<article class="potcard${cardHit?' potcardmatch':''}"><div class="pottitle"><b>Урна ${p.pot}</b><span>${p.teams.length} отбора</span></div><div class="tablewrap"><table><thead><tr><th>#</th><th>Отбор • Мениджър</th><th>Seed</th><th>Draw</th></tr></thead><tbody>${rows}</tbody></table></div></article>`
   })
 }
 function ruleIcon(title){
