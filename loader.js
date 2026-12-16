@@ -30,7 +30,7 @@
     });
     let standings=(raw['GROUP STANDINGS']||[]).map(x=>({rank:x.Position,status:x.Status,id:String(x.TeamID),team:x.TeamName,manager:x.Manager,mp:(Number(x.W)||0)+(Number(x.D)||0)+(Number(x.L)||0),gd:x.GD,pts:x.TournamentPoints,w:x.W,d:x.D,l:x.L,max:x.MaxScore}));
     const pots=[];
-    for(let n=1;n<=10;n++) pots.push({pot:n,teams:(raw.POTS||[]).filter(x=>Number(x.Pot)===n).map(x=>({rank:x.Position,id:String(x.TeamID),team:x.TeamName,manager:x.Manager}))});
+    for(let n=1;n<=10;n++) pots.push({pot:n,teams:(raw.POTS||[]).filter(x=>Number(x.Pot)===n).map(x=>({rank:x.Position,draw:x.Draw,id:String(x.TeamID),team:x.TeamName,manager:x.Manager}))});
     const schedule={};
     for(let gw=16;gw<=25;gw++){
       const matches=(raw['GROUP SCHEDULE']||[]).filter(x=>Number(x.GW)===gw).map(x=>({match:Number(x.Match),pair:'',a:{...person(x.Team1ID,x.Team1),score:x.Team1Score,mp:x.Team1MP,gd:x.Team1GD},b:{...person(x.Team2ID,x.Team2),score:x.Team2Score,mp:x.Team2MP,gd:x.Team2GD}}));
