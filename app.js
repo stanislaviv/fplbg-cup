@@ -105,7 +105,7 @@ function renderRules(){
 function searchTeam(){
   let q=$('search').value.trim(),r=$('searchResult');
   if(!q){r.textContent='Въведи Team ID, име на отбор или мениджър.';return}
-  let x=D.standings.find(x=>hit(x,q))||D.groupQualified?.find(x=>hit(x,q))||D.teams.find(x=>hit(x,q));
+  let x=D.teams.find(x=>String(x.id)===q)||D.standings.find(x=>hit(x,q))||D.groupQualified?.find(x=>hit(x,q))||D.teams.find(x=>hit(x,q));
   if(!x){r.textContent='Няма съвпадение във V5 snapshot.';return}
   const id=String(x.id), team=x.team, manager=x.manager;
   const s=D.standings.find(y=>String(y.id)===id), gq=D.groupQualified?.find(y=>String(y.id)===id);
@@ -118,6 +118,7 @@ function searchTeam(){
   const side=(m)=>String(m.a.id)===id?m.a:m.b, opp=(m)=>String(m.a.id)===id?m.b:m.a;
   const resultBG=(v='')=>norm(v).startsWith('win')?'Класиран':norm(v).startsWith('lose')?'Отпаднал':'';
   const rows=[];
+  const fmt=v=>v==null||v===''?'TBD':v;
   if(gq&&norm(gq.status).includes('шампион')) rows.push(['GW13','🏆 Действащ шампион','Гарантирано място • Position #20']);
   else if(gq&&norm(gq.status).includes('директ')) rows.push(['GW13','Директно класиран',`Position #${gq.rank}`]);
   else if(qp14||q14||qp15||q15) rows.push(['GW13','Квалификации',qp14?.qualRank?`Qualification seed #${qp14.qualRank}`:'Участник']);
@@ -125,15 +126,40 @@ function searchTeam(){
   else if(qp14&&qp15) rows.push(['GW14','Bye','Класиран директно за GW15']);
   if(q15){let me=side(q15),o=opp(q15);rows.push(['GW15',resultBG(me.result),`vs ${o.team} • ${me.score}–${o.score}`])}
   if(gq) rows.push(['Групова фаза','Класиран',`Position #${gq.rank}${pot?' • Урна '+pot.pot:''}`]);
-  if(s && Number(s.mp)>=10){let gs=Number(s.rank)<=32?'Директно към 1/32':Number(s.rank)<=96?'Play-off':'Отпаднал';rows.push(['След GW25',gs,`#${s.rank} • MP ${s.mp} • GD ${Number(s.gd)>0?'+':''}${s.gd} • Турнирни точки ${s.pts}`])}
-  if(po){let me=side(po),o=opp(po),li=po.legs?(String(po.a.id)===id?` • GW26 ${po.legs.a[0]} • GW27 ${po.legs.a[1]}`:` • GW26 ${po.legs.b[0]} • GW27 ${po.legs.b[1]}`):'';rows.push(['Play-off • GW26–27',resultBG(me.result),`vs ${o.team} • ${me.total}–${o.total}${li}`])}
-  koRounds.forEach(([key,label])=>{let m=(D.knockout?.[key]?.matches||[]).find(m=>String(m.a.id)===id||String(m.b.id)===id);if(!m)return;let me=side(m),o=opp(m);let stage=m.stage==='3rd Place'?'3-то място • GW38':m.stage==='Final'?'Финал • GW38':label;let li=m.legs?(()=>{let vals=String(m.a.id)===id?m.legs.a:m.legs.b;return ` • GW${m.legs.gws[0]} ${vals[0]} • GW${m.legs.gws[1]} ${vals[1]}`})():'';rows.push([stage,resultBG(me.result),`vs ${o.team} • ${me.total}–${o.total}${li}`])});
+  if(s && (Number(s.w)+Number(s.d)+Number(s.l))===10){let gs=Number(s.rank)<=32?'Директно към 1/32':Number(s.rank)<=96?'Play-off':'Отпаднал';rows.push(['След GW25',gs,`#${s.rank} • MP ${s.mp} • GD ${Number(s.gd)>0?'+':''}${s.gd} • Турнирни точки ${s.pts}`])}
+  if(po){let me=side(po),o=opp(po),li=po.legs?(String(po.a.id)===id?` • GW26 ${fmt(po.legs.a[0])} • GW27 ${fmt(po.legs.a[1])}`:` • GW26 ${fmt(po.legs.b[0])} • GW27 ${fmt(po.legs.b[1])}`):'';rows.push(['Play-off • GW26–27',resultBG(me.result),`vs ${o.team} • ${fmt(me.total)}–${fmt(o.total)}${li}`])}
+  koRounds.forEach(([key,label])=>{let m=(D.knockout?.[key]?.matches||[]).find(m=>String(m.a.id)===id||String(m.b.id)===id);if(!m)return;let me=side(m),o=opp(m);let stage=m.stage==='3rd Place'?'3-то място • GW38':m.stage==='Final'?'Финал • GW38':label;let li=m.legs?(()=>{let vals=String(m.a.id)===id?m.legs.a:m.legs.b;return ` • GW${m.legs.gws[0]} ${fmt(vals[0])} • GW${m.legs.gws[1]} ${fmt(vals[1])}`})():'';rows.push([stage,resultBG(me.result),`vs ${o.team} • ${fmt(me.total)}–${fmt(o.total)}${li}`])});
   const podium=Object.values(D.podium||{}).find(y=>String(y.id)===id);
   if(podium){let txt=podium.position==='Champion'?'🏆 Шампион':podium.position==='RunnerUp'?'🥈 Второ място':'🥉 Трето място';rows.push(['Краен резултат',txt,'FPLBG Cup 2026/27'])}
-  let current=(s && Number(s.mp)>=10)?(Number(s.rank)<=32?'Директно класиран':Number(s.rank)<=96?'Плейоф':'Отпаднал'):gq?'Класиран за груповата фаза':'Квалификации';
+  let current=(s && (Number(s.w)+Number(s.d)+Number(s.l))===10)?(Number(s.rank)<=32?'Директно класиран':Number(s.rank)<=96?'Плейоф':'Отпаднал'):gq?'Класиран за груповата фаза':'Квалификации';
+  if (!gq) {
+    if (q15) current = resultBG(side(q15).result) || 'Квалификации — GW15';
+    else if (q14) current = resultBG(side(q14).result) || 'Квалификации — GW14';
+  }
+  if (po) {
+    const result = norm(side(po).result);
+    current = result.startsWith('lose') ? 'Отпаднал в Play-off'
+      : result.startsWith('win') ? 'Класиран за 1/32' : 'В турнира — Play-off';
+  }
+  for (const [key, label] of koRounds) {
+    const m = (D.knockout?.[key]?.matches || []).find(m =>
+      String(m.a.id) === id || String(m.b.id) === id);
+    if (!m) continue;
+    const result = norm(side(m).result);
+    if (key === 'final') {
+      if (result.startsWith('win')) current = m.stage === 'Final' ? '🏆 Шампион' : '🥉 Трето място';
+      else if (result.startsWith('lose')) {
+        current = m.stage === 'Final' ? '🥈 Второ място' : 'Четвърто място';
+        if (m.stage === '3rd Place' && !podium) rows.push(['Краен резултат',current,'FPLBG Cup 2026/27']);
+      } else current = m.stage === 'Final' ? 'Финал — GW38' : 'Мач за трето място — GW38';
+    } else if (result.startsWith('lose')) current = key === 'r2' ? 'Мач за трето място' : 'Отпаднал на '+label;
+    else if (result.startsWith('win')) current = key === 'r2' ? 'Класиран за финала' : 'Преодолян '+label;
+    else current = 'В турнира — '+label;
+  }
   r.className='result teamjourney';
   r.innerHTML=`<div class="journeyhead"><b>${team}</b> • ${manager} • Team ID ${id}</div><div class="journeysummary">${s?`Позиция #${s.rank} • `:''}Статус: ${current}${pot?` • Урна ${pot.pot}`:''}</div><div class="journeytitle">Път в турнира</div><div class="journeylist">${rows.map(z=>`<div class="journeyrow"><span>${z[0]}</span><strong>${z[1]}</strong><em>${z[2]}</em></div>`).join('')}</div>`;
 }
+
 
 
 function renderQualParticipants(){
