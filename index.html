@@ -61,7 +61,29 @@
 <section id="schedule"><div class="sectionhead"><div><small>GW16–GW25 • 10 КРЪГА</small><h2>Програма</h2></div><span class="pill">100 мача на кръг</span></div>
 <div class="panel"><div class="toolbar"><input id="scheduleSearch" placeholder="Търси Team ID или отбор…"><select id="scheduleRound"><option value="gw16">Кръг 1 • GW16</option><option value="gw17">Кръг 2 • GW17</option><option value="gw18">Кръг 3 • GW18</option><option value="gw19">Кръг 4 • GW19</option><option value="gw20">Кръг 5 • GW20</option><option value="gw21">Кръг 6 • GW21</option><option value="gw22">Кръг 7 • GW22</option><option value="gw23">Кръг 8 • GW23</option><option value="gw24">Кръг 9 • GW24</option><option value="gw25">Кръг 10 • GW25</option></select></div><div id="scheduleSummary" class="roundsummary"></div><div id="scheduleMatches" class="matchgrid"></div></div></section>
 
-<section id="groups"><div class="sectionhead"><div><small>GW16–GW25 • FULL TABLE</small><h2>Групово класиране</h2></div><span class="pill">200 отбора</span></div><div class="panel"><div class="toolbar"><input id="tableSearch" placeholder="Търси отбор, мениджър или Team ID…"><select id="statusFilter"><option value="">Всички</option><option value="Qualified">Direct</option><option value="Play-off">Play-off</option><option value="Eliminated">Out</option></select></div><div class="tablewrap full"><table class="fulltable"><thead><tr><th>#</th><th>Status</th><th>Team ID</th><th>Отбор</th><th>Мениджър</th><th>MP</th><th>GD</th><th>Pts GW14–25</th><th>W</th><th>D</th><th>L</th><th>Max</th></tr></thead><tbody id="standings"></tbody></table></div><div class="legend"><i class="direct"></i> 1–32 Direct &nbsp; <i class="po"></i> 33–96 Play-off &nbsp; <i class="out"></i> 97–200 Out</div></div></section>
+<section id="groups"><div class="sectionhead"><div><small>GW16–GW25 • FULL TABLE</small><h2>Групово класиране</h2></div><span class="pill">200 отбора</span></div>
+<div class="panel">
+<div class="toolbar">
+<input id="tableSearch" placeholder="Търси отбор, мениджър или Team ID…">
+<select id="statusFilter"><option value="">Всички</option><option value="Qualified">Direct</option><option value="Play-off">Play-off</option><option value="Eliminated">Out</option></select>
+</div>
+<details class="legend">
+  <summary>Как се определя класирането?</summary>
+  <p>При равенство се сравняват последователно: точки (3/1/0), голова разлика, общи нетни FPL точки от GW14 до GW25, победи, най-висок нетен резултат в един групов кръг (GW16–25). Равенствата и загубите са информативни. В текущото класиране се отчитат само завършените кръгове; преди старта на групите таблицата е предварителна.</p>
+</details>
+<div class="tablewrap full"><table class="fulltable"><thead><tr><th>#</th><th>Status</th><th>Team ID</th><th>Отбор</th><th>Мениджър</th>
+<th title="Точки от груповата фаза: 3 за победа, 1 за равенство, 0 за загуба.">Точки</th>
+<th title="Разлика между отбелязаните и получените нетни FPL точки в груповите мачове.">Голова<br>разлика</th>
+<th title="Общо нетни FPL точки от GW14 включително до последния завършен кръг от груповата фаза (максимум GW25).">FPL точки<br>GW14–25</th>
+<th title="Брой победи в груповата фаза.">Победи</th>
+<th title="Брой равенства в груповата фаза.">Равенства</th>
+<th title="Брой загуби в груповата фаза.">Загуби</th>
+<th title="Най-висок нетен FPL резултат в един завършен групов кръг (GW16–25).">Макс. резултат<br>GW16–25</th>
+</tr></thead>
+<tbody id="standings"></tbody></table></div>
+<div class="legend"><i class="direct"></i> 1–32 Direct &nbsp; <i class="po"></i> 33–96 Play-off &nbsp; <i class="out"></i> 97–200 Out</div>
+</div>
+</section>
 
 <section id="playoff"><div class="sectionhead"><div><small>GW26–GW27 • FULL MATCH CARD</small><h2>Play-off</h2></div><span class="pill">64 отбора • 32 двойки</span></div>
 <div class="panel"><div class="toolbar"><input id="poSearch" placeholder="Търси Team ID, отбор или мениджър…"></div><div id="playoffMatches" class="matchgrid"></div></div></section>
