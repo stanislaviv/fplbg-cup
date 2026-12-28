@@ -486,3 +486,29 @@ body{
 .teamline.provisional-winner strong{background:#e3f6e9!important;color:#18794e!important}
 .teamline.provisional-loser{background:#fff7f7!important;border-left-color:#e8a0a0!important}
 .teamline.provisional-loser strong{background:#fbecec!important;color:#a94442!important}
+
+
+/* Mobile navigation — high-contrast labelled control; desktop unchanged. */
+@media(max-width:1050px){
+  .topbar{gap:12px}
+  .topbar .menu{
+    display:inline-flex;align-items:center;justify-content:center;gap:6px;
+    flex:0 0 auto;min-height:44px;padding:8px 12px;margin-left:auto;
+    color:#fff;background:#1267e8;border:1px solid #1267e8;
+    border-radius:10px;font-size:14px;font-weight:800;line-height:1;cursor:pointer;
+  }
+  .topbar .menu svg{width:20px;height:20px;flex-shrink:0}
+  .topbar .menu:hover,.topbar .menu:active{background:#0b51bd;border-color:#0b51bd}
+  .topbar .menu:focus-visible{outline:3px solid #0b2348;outline-offset:2px}
+}
+@media(max-width:600px){
+  .topbar{gap:8px;padding:0 10px}
+  .topbar .sitebrand{min-width:0;flex:1 1 auto;gap:5px;white-space:normal}
+  .topbar .sitebrand b{font-size:clamp(12px,3.8vw,16px);line-height:1.15}
+  .topbar .sitebrand .cupmark{font-size:22px;flex-shrink:0}
+  .topbar .menu{gap:5px;padding:8px 9px;font-size:13px}
+  .topbar .menu svg{width:18px;height:18px}
+  .topbar .social-links{gap:4px}
+  .topbar .social-links a{width:28px;height:28px;border-radius:8px}
+  .topbar .social-links svg{width:18px;height:18px}
+}
