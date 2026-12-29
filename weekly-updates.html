@@ -38,11 +38,12 @@ function appendLine(parent,line){
   parent.append(el("p",cls,line));
 }
 function render(post){
-  const blocks=post.post.trim().split(/\n?━{4,}\n?/).map(b=>b.trim().split(/\r?\n/).filter(Boolean));
+  const isPreview=post.id==="preview";
+  const blocks=isPreview?post.post.trim().split(/\n(?=📊 КОЯ Е НАЙ-СИЛНАТА УРНА\?|🧠 КАКВО Е CAREER STRENGTH SCORE|🔥 HIDDEN FAVORITES|👑 ИСТОРИЧЕСКИ РЕКОРДИ|⚔️ ДВУБОИ ПОД ПРОЖЕКТОРИТЕ)/u).map(b=>b.trim().split(/\r?\n/).filter(Boolean)):post.post.trim().split(/\n?━{4,}\n?/).map(b=>b.trim().split(/\r?\n/).filter(Boolean));
   const lead=blocks.shift()||[];
   const head=el("article","panel article-head");
-  const photo=el("div","stadium");photo.setAttribute("role","img");photo.setAttribute("aria-label","Футболен стадион");head.append(photo,el("h2","",post.title),el("p","meta",lead.slice(0,3).join(" · ")));
-  lead.slice(3).forEach(line=>head.append(el("p","intro",line)));
+  const photo=el("div","stadium");photo.setAttribute("role","img");photo.setAttribute("aria-label","Футболен стадион");head.append(photo,el("h2","",post.title),el("p","meta",isPreview?[lead[0],post.date].filter(Boolean).join(" · "):lead.slice(0,3).join(" · ")));
+  lead.slice(isPreview?1:3).forEach(line=>head.append(el("p","intro",line)));
   const frag=document.createDocumentFragment();frag.append(head);
   for(const block of blocks){if(!block.length)continue;const card=el("section","panel section");card.append(el("h3","",block[0]));block.slice(1).forEach(line=>appendLine(card,line));frag.append(card);}
   host.replaceChildren(frag);
@@ -51,13 +52,14 @@ async function init(){
  try{
   const response=await fetch("./weekly-updates.json",{cache:"no-cache"});if(!response.ok)throw Error("HTTP "+response.status);const data=await response.json();
   if(!Array.isArray(data.updates))throw Error("Invalid archive");
-  const items=data.updates.filter(x=>Number.isInteger(x.gw)&&typeof x.post==="string"&&x.post.trim()).sort((a,b)=>b.gw-a.gw);
-  if(!items.length){empty("Все още няма обзори","Публикациите ще се появят след приключване на кръговете.");return;}
-  picker.replaceChildren(...items.map(x=>{const o=el("option","",x.label);o.value=String(x.gw);return o;}));
+  const items=data.updates.filter(x=>Number.isInteger(x.gw)&&typeof x.post==="string"&&x.post.trim()).sort((a,b)=>a.gw-b.gw);
+  const preview=data.preGroupPreview&&typeof data.preGroupPreview.post==="string"&&data.preGroupPreview.post.trim()?data.preGroupPreview:null;
+  if(!items.length&&!preview){empty("Все още няма обзори","Публикациите ще се появят след приключване на кръговете.");return;}
+  picker.replaceChildren();if(preview){const o=el("option","",preview.label);o.value="preview";picker.append(o);}picker.append(...items.map(x=>{const o=el("option","",x.label);o.value=String(x.gw);return o;}));
   const summary=el("option","","Обзор на сезона");summary.value="season";picker.append(summary);
-  const fromHash=location.hash.slice(1).replace(/^gw/,"");picker.value=fromHash==="season"||items.some(x=>String(x.gw)===fromHash)?fromHash:String(items[0].gw);
-  function show(){if(picker.value==="season"){if(data.seasonReview&&typeof data.seasonReview.post==="string")render(data.seasonReview);else empty("Обзор на сезона","Очаквайте след приключване на турнира.");}else{const found=items.find(x=>String(x.gw)===picker.value);if(found)render(found);}}
-  picker.disabled=false;picker.addEventListener("change",()=>{history.replaceState(null,"","#"+(picker.value==="season"?"season":"gw"+picker.value));show();});show();
+  const fromHash=location.hash.slice(1).replace(/^gw/,"");picker.value=fromHash==="season"||(fromHash==="preview"&&preview)||items.some(x=>String(x.gw)===fromHash)?fromHash:items.length?String(items[items.length-1].gw):"preview";
+  function show(){if(picker.value==="preview"&&preview){render(preview);}else if(picker.value==="season"){if(data.seasonReview&&typeof data.seasonReview.post==="string")render(data.seasonReview);else empty("Обзор на сезона","Очаквайте след приключване на турнира.");}else{const found=items.find(x=>String(x.gw)===picker.value);if(found)render(found);}}
+  picker.disabled=false;picker.addEventListener("change",()=>{history.replaceState(null,"","#"+(picker.value==="season"||picker.value==="preview"?picker.value:"gw"+picker.value));show();});show();
  }catch(e){empty("Обзорите не могат да бъдат заредени","Опитай да презаредиш страницата.");console.error(e);}
 }
 init();
